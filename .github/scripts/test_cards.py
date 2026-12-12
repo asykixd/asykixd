@@ -17,8 +17,8 @@ class ReleaseTest(unittest.TestCase):
         rel = {"evelin": ("v2.0.0", "2027-01-02"), "uroboros": ("v1.3.0", "2026-12-01")}
         svg = hero(THEMES["dark"], rel)
         self.assertIn("v2.0.0", svg)
-        self.assertIn("2027-01-02", svg)
-        self.assertIn("2 released", svg)
+        self.assertIn("evelin · uroboros · spectrum", svg)
+        self.assertNotIn("in beta", svg)
 
 
 if __name__ == "__main__":

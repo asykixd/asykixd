@@ -1,14 +1,14 @@
 """Shared terminal-style (TUI) look for the profile cards: palette, CSS and window frame."""
 
-MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
+MONO = "'Cascadia Mono',Consolas,'SFMono-Regular',Menlo,'Liberation Mono',monospace"
 CH = 7.22  # approximate advance of a 12px monospace glyph
 
 THEMES = {
-    "dark": dict(bg="#0a0d12", panel="#11161d", border="#2a313c", fg="#d6dde6", muted="#9aa5b1", dim="#5d6773",
-                 accent="#7ee787", warn="#e3b341", sel="#7ee787", heat=("#0f2e1a", "#1a5c2e", "#2ea043", "#7ee787"),
+    "dark": dict(bg="#0a0d12", panel="#11161d", border="#2a313c", fg="#d6dde6", muted="#9aa5b1", dim="#8995a8",
+                 accent="#a9bafa", evelin="#69d9f4", uroboros="#78dfa4", warn="#e3b341", sel="#7ee787", heat=("#0f2e1a", "#1a5c2e", "#2ea043", "#7ee787"),
                  empty="#151b23"),
-    "light": dict(bg="#fbfbf8", panel="#f0f1ea", border="#c9cdc4", fg="#1f2328", muted="#57606a", dim="#8a9099",
-                  accent="#1a7f37", warn="#9a6700", sel="#1a7f37", heat=("#c6f0d0", "#7ad18e", "#2da44e", "#1a7f37"),
+    "light": dict(bg="#fbfbf8", panel="#f0f1ea", border="#c9cdc4", fg="#1f2328", muted="#57606a", dim="#657081",
+                  accent="#495ca7", evelin="#006c87", uroboros="#137648", warn="#9a6700", sel="#1a7f37", heat=("#c6f0d0", "#7ad18e", "#2da44e", "#1a7f37"),
                   empty="#e9ebe4"),
 }
 
@@ -22,11 +22,11 @@ def css(t, extra=""):
     .acc  {{ font-size: 12px; fill: {t['accent']}; font-weight: 600; }}
     .warn {{ font-size: 12px; fill: {t['warn']}; font-weight: 600; }}
     .sm   {{ font-size: 11px; }}
-    .hd   {{ font-size: 11px; font-weight: 600; letter-spacing: .6px; }}
-    .on   {{ opacity: 0; animation: on .01s steps(1,end) forwards; }}
+    .hd   {{ font-size: 11px; font-weight: 600; letter-spacing: .2px; }}
+    .on   {{ opacity: 1; }}
     .blink {{ animation: blink 1.1s steps(1,end) infinite; }}
     .pulse {{ animation: pulse 2.4s ease-in-out infinite; }}
-    @keyframes on    {{ to {{ opacity: 1; }} }}
+    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
     @keyframes blink {{ 50% {{ opacity: 0; }} }}
     @keyframes pulse {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: .3; }} }}
 {extra}  </style>"""

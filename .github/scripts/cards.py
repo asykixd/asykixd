@@ -10,7 +10,7 @@ import sys
 import urllib.error
 import urllib.request
 
-from tui import CH, THEMES, kv, redact, window
+from tui import CH, THEMES, kv, window
 
 LOGIN = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("GITHUB_REPOSITORY_OWNER", "asykixd")
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
@@ -76,19 +76,18 @@ def hero(t, rel):
     swatches = "".join(f'<rect x="{40 + i * 22}" y="{168}" width="20" height="10" fill="{c}"/>'
                        for i, c in enumerate((t["fg"], t["muted"], t["dim"], t["accent"], t["warn"], "#79c0ff",
                                               "#d2a8ff", "#ff7b72")))
-    a = t["accent"]
-    name, (tag, date) = newest(rel)
+    name, (tag, _) = newest(rel)
     rows = [
         ("role", "software engineer"),
         ("focus", "systems · dev tooling · desktop"),
-        ("langs", "rust  python  typescript  c"),
+        ("langs", "rust  python  typescript  swift  c"),
         ("tools", "electron  react  docker  linux  adb"),
-        ("projects", f'{len(rel)} released <tspan fill="{t["dim"]}">·</tspan> 1 in beta'),
-        ("latest", f'{name} <tspan fill="{a}">{tag}</tspan> <tspan fill="{t["dim"]}">{date}</tspan>'),
+        ("projects", "evelin · uroboros · spectrum"),
+        ("platforms", "macos · windows · linux"),
     ]
     body = [
         "  " + prompt(t, 30, 50, "neofetch"),
-        f'  <g class="on" style="animation-delay:.25s">{"".join(logo)}{swatches}</g>',
+        f'  <g class="on" style="animation-delay:.25s"><g transform="translate(82 46) scale(.6)">{"".join(logo)}</g><g transform="translate(76 -13)">{swatches}</g></g>',
         f'  <line x1="420" y1="34" x2="420" y2="190" stroke="{t["border"]}" stroke-dasharray="2 3"/>',
         f'  <g class="on" style="animation-delay:.3s"><text x="444" y="56" class="acc">asykixd<tspan fill="{t["dim"]}">'
         f'@</tspan>github</text><text x="444" y="72" class="dim">{"─" * 18}</text></g>',
@@ -113,29 +112,29 @@ def project(t, num, name, version, url, cmd, rows, right, aria, extra_css=""):
                   status=(name, f"release {version}", url))
 
 
+def text(x, y, value, cls="fg", end=False):
+    anchor = ' text-anchor="end"' if end else ""
+    return f'<text x="{x}" y="{y}" class="{cls}"{anchor}>{value}</text>'
+
+
+def header(title, status):
+    return [text(516, 50, title, "mu"), text(804, 50, status, "acc", end=True)]
+
+
+def command(y, value):
+    return text(516, y, "&gt;", "acc") + text(534, y, value)
+
+
 def evelin(t, rel):
-    css = """    .tap { opacity: 0; animation: tap 2.4s ease-out infinite; }
-    @keyframes tap { 0%,40% { opacity: 0; } 44% { opacity: .35; } 80%,100% { opacity: 0; } }
-"""
-    a, off = t["accent"], {2, 5}
-    out = [f'<text x="508" y="50" class="mu sm">devices</text>'
-           f'<text x="812" y="50" class="sm" text-anchor="end"><tspan fill="{a}">●</tspan>'
-           f'<tspan fill="{t["muted"]}"> broadcast 6/8</tspan></text>']
+    t = dict(t, accent=t["evelin"])
+    out = header("device farm", "6/8 online")
     for i in range(8):
-        r, c = divmod(i, 4)
-        x, y = 508 + c * 77, 64 + r * 68
-        sel = i not in off
-        col = a if sel else t["border"]
-        bars = "".join(f'<rect x="{x + 8}" y="{y + 26 + k * 8}" width="{(28, 44, 20, 36)[(i + k) % 4]}" height="3" '
-                       f'fill="{t["dim"]}" fill-opacity=".6"/>' for k in range(3))
-        tap = f'<rect x="{x}" y="{y}" width="68" height="58" fill="{a}" class="tap"/>' if sel else ""
-        out.append(f'<g class="on" style="animation-delay:{.3 + i * .06:.2f}s">'
-                   f'<rect x="{x + .5}" y="{y + .5}" width="67" height="57" fill="{t["panel"]}" stroke="{col}"/>{tap}'
-                   f'<text x="{x + 8}" y="{y + 16}" class="sm" fill="{t["fg"] if sel else t["dim"]}">dev0{i + 1}</text>'
-                   f'<text x="{x + 60}" y="{y + 16}" class="sm" text-anchor="end" fill="{col}">'
-                   f'{"●" if sel else "○"}</text>{bars}</g>')
-    out.append(f'<g class="on" style="animation-delay:1s"><text x="508" y="210" class="sm"><tspan fill="{a}">&gt;</tspan>'
-               f'<tspan fill="{t["fg"]}"> tap 540,1210</tspan><tspan fill="{t["dim"]}"> → 6 devices · 4 ms</tspan></text></g>')
+        x, y = 516 + 156 * (i // 4), 78 + 19 * (i % 4)
+        online = i not in (2, 5)
+        out.append(text(x, y, f"dev{i + 1:02}", "fg" if online else "dim"))
+        out.append(text(x + 61, y, "online" if online else "offline", "acc" if online else "dim"))
+    out.extend([command(173, "tap 540,1210"), text(534, 192, "sent to 6 devices", "mu"),
+                text(804, 192, "4 ms", "acc", end=True)])
     return project(
         t, "01", "evelin", rel["evelin"][0], "github.com/asykixd/Evelin", "evelin --help",
         [("name", "android device farm control panel"),
@@ -147,28 +146,16 @@ def evelin(t, rel):
          ("stack", "electron react typescript scrcpy")],
         "  " + "".join(out),
         f"Evelin {rel['evelin'][0]} — desktop control panel for Android device farms. Electron, React, TypeScript, ADB, "
-        "scrcpy.",
-        css)
+        "scrcpy.")
 
 
 def uroboros(t, rel):
-    a, d, f = t["accent"], t["dim"], t["fg"]
-    log = [("&gt;", a, ".dlm notes"), ("scan", f, "notes.py: 0 issues"), ("perm", f, "none requested"),
-           ("ok", a, "notes 1.0 · 4 commands"), ("&gt;", a, ".update"), ("git", f, "fetch master: done"),
-           ("ok", a, f"uroboros {rel['uroboros'][0].lstrip('v')} latest")]
-    n, period = len(log), 12.0
-    css = "".join(
-        f"    .l{i} {{ animation: l{i} {period}s infinite; }} @keyframes l{i} {{ 0%,{(i * .8 + .3) / period * 100:.1f}% "
-        f"{{ opacity: 0; }} {(i * .8 + .31) / period * 100:.1f}%,94% {{ opacity: 1; }} 95%,100% {{ opacity: 0; }} }}\n"
-        for i in range(n))
-    out = [f'<text x="508" y="50" class="mu sm">saved messages</text>'
-           f'<text x="812" y="50" class="sm" text-anchor="end"><tspan fill="{a}" class="pulse">●</tspan>'
-           f'<tspan fill="{t["muted"]}"> online</tspan></text>']
-    for i, (tag, col, msg) in enumerate(log):
-        y = 76 + i * 19
-        out.append(f'<g class="l{i}"><text x="508" y="{y}" class="sm" fill="{d}">03:12:0{1 + i}</text>'
-                   f'<text x="574" y="{y}" class="sm" fill="{col}" font-weight="600">{tag}</text>'
-                   f'<text x="614" y="{y}" class="sm" fill="{f if col != a or tag == "&gt;" else a}">{msg}</text></g>')
+    t = dict(t, accent=t["uroboros"])
+    version = rel["uroboros"][0].lstrip("v")
+    out = header("saved messages", "online")
+    out.extend([command(78, ".dlm notes"), text(534, 97, "scan passed · no permissions", "mu"),
+                text(534, 116, "notes 1.0 installed · 4 commands", "acc"), command(173, ".update"),
+                text(534, 192, f"uroboros {version} is up to date", "mu")])
     return project(
         t, "02", "uroboros", rel["uroboros"][0], "github.com/asykixd/uroboros", "uroboros --help",
         [("name", "modular telegram userbot"),
@@ -179,35 +166,10 @@ def uroboros(t, rel):
          ("compat", "hikka and ftg modules"),
          ("license", "agpl-3.0")],
         "  " + "".join(out),
-        f"Uroboros {rel['uroboros'][0]} — modular Telegram userbot on Python and Telethon. PyPI, Docker. AGPL-3.0.",
-        css)
+        f"Uroboros {rel['uroboros'][0]} — modular Telegram userbot on Python and Telethon. PyPI, Docker. AGPL-3.0.")
 
 
-def vpn(t, rel):
-    css = """    .prog { transform-box: fill-box; transform-origin: left; animation: prog 6s steps(24,end) infinite; }
-    @keyframes prog { 0% { transform: scaleX(.05); } 85%,100% { transform: scaleX(1); } }
-"""
-    w = t["warn"]
-    body = [
-        "  " + prompt(t, 30, 50, "cargo build --release"),
-        f'  <g class="on" style="animation-delay:.3s"><text x="44" y="74" class="acc">Compiling</text>'
-        f'{redact(t, 125, 74, 72)}<text x="205" y="74" class="dim">v0.1.0</text></g>',
-        f'  <g class="on" style="animation-delay:.5s"><text x="44" y="93" class="acc">Compiling</text>'
-        f'{redact(t, 125, 93, 104)}<text x="237" y="93" class="dim">v0.1.0</text></g>',
-        f'  <g class="on" style="animation-delay:.7s"><text x="44" y="112" class="acc">Building</text>'
-        f'<text x="125" y="112" class="dim">[</text><rect x="135" y="103" width="190" height="10" fill="{w}" '
-        f'class="prog"/><text x="330" y="112" class="dim">]</text></g>',
-        "  " + kv(30, 150, [("status", f'<tspan fill="{w}">private beta</tspan>'), ("kind", "proxy &amp; vpn client"),
-                              ("stack", "rust · slint · clash-rs"), ("platform", "macos · windows")], kw=76, delay=.9),
-        f'  <g class="on" style="animation-delay:1.2s"><text x="30" y="238" class="dim"># codename classified</text>'
-        f'<text x="30" y="256" class="dim"># until public release</text></g>',
-        "  " + prompt(t, 30, 286, "", delay=1.4, cursor=True),
-    ]
-    return window(t, 412, 312, "Unannounced proxy and VPN client in Rust for macOS and Windows — private beta", "03 · classified",
-                  "private", "\n".join(body), css, title_cls="warn")
-
-
-CARDS = {"hero": hero, "evelin": evelin, "uroboros": uroboros, "secret-vpn": vpn}
+CARDS = {"hero": hero, "evelin": evelin, "uroboros": uroboros}
 
 if __name__ == "__main__":
     releases = fetch_releases()

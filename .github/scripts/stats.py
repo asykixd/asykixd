@@ -103,7 +103,7 @@ def render(s, t):
                                       (f'{s["streak"]}d', "streak"))):
         x = 30 + i * 124
         o.append(f'<g class="on" style="animation-delay:{.25 + i * .08:.2f}s"><text x="{x}" y="82" '
-                 f'style="font-size:22px;font-weight:700;fill:{a}">{value}</text>'
+                 f'style="font-size:18px;font-weight:700;fill:{a}">{value}</text>'
                  f'<text x="{x}" y="98" class="dim sm">{cap}</text></g>')
 
     # heatmap
